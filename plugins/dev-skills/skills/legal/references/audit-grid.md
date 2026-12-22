@@ -9,6 +9,7 @@ Findings are emitted in `${user_config.legal_report_language}` (auto = the user'
 ```markdown
 ### [CONSO-MED-01] Consumer mediator (médiateur) published without an active membership agreement
 - **Severity**: **HIGH (P1)**
+- **Threshold**: T2 silent — the product really sends content to a processor the policy does not name (or: T1 false | T3 law <article, source> | T4 product change <commit>)
 #### What
 <one paragraph: the fact, plainly>
 #### Where
@@ -16,12 +17,14 @@ Findings are emitted in `${user_config.legal_report_language}` (auto = the user'
 #### Why
 <legal basis from knowledge-base entry + concrete sanction/risk>
 #### Remediation
-<the minimal fix + effort estimate>
+<the minimal fix + effort estimate; a code change that makes the text true comes before a text edit>
 ```
 
 **ID rules.** Format `DOMAIN-TOPIC-NN`. Before minting, search the project's harvested ID registry (prior audits, legal docs): a persisting issue **reuses its existing ID verbatim** (audits become diffable across time); a new issue **continues the sequence**, never re-assigns a used ID to a different fact.
 
-**Severity ladder.** P0 = active legal exposure (obligation missing while paid production runs — e.g. registre placeholders with Stripe live). P1 = obligation missing, latent exposure with a named sanction (no règlement de jeu; médiateur announced but unsigned at payment opening). P2 = formal non-compliance / mechanical incoherence (version desync, locale parity, placeholder unregistered, doc silent on an actual processing). P3 = preventive / quality / wording (a dormant reCAPTCHA one flag from breaking the cookie regime ships as P3 + a proposed `checks:` entry + a quirk line).
+**Severity ladder.** P0 = active legal exposure (obligation missing while paid production runs — e.g. registre placeholders with Stripe live). P1 = obligation missing, latent exposure with a named sanction (no règlement de jeu; médiateur announced but unsigned at payment opening). P2 = formal non-compliance / mechanical incoherence (version desync, locale parity, placeholder unregistered, doc silent on an actual processing). P3 = preventive / quality / wording (wording-only items are deferred, not findings) (a dormant reCAPTCHA one flag from breaking the cookie regime ships as P3 + a proposed `checks:` entry + a quirk line).
+
+**Threshold rule.** Every finding that proposes a text edit carries `Threshold: T1|T2|T3|T4` with its evidence (`references/churn.md` §1). No reason => no finding: the item goes to `deferred:` and is listed in the report's Deferred section. Severity is never raised to pass the threshold. Findings on `frozen:` passages need code/law evidence since `validated_at`, else they are dropped to "Already validated". A finding about something that already existed at the previous audit is tagged `missed-earlier`.
 
 **Evidence rule.** No finding without evidence — a `file:line`, a probe output, or a dated official source. Wave-4 arbitration kills anything that lacks it.
 
@@ -113,13 +116,16 @@ Each row: verifiable question · how to verify · KB entry · default severity �
 ```markdown
 # Legal audit — <PROJECT> — <YYYY-MM-DD> (SHA <SHORTSHA>)
 <disclaimer>
+<churn line per document: versions published and re-acceptance prompts over the last 12 months, what the proposed changes would add, missed earlier — references/churn.md §7>
 Scope: <scope> · KB: <area: reviewed_at…> · Blind spots: N
 ## Summary             <5-10 lines, counts per severity, the 3 findings that matter>
 ## Findings            <P0 → P3, canonical blocks>
+## Already validated   <frozen findings dropped: id, doc, version, one line>
+## Deferred            <deferred: queue, one line per entry; no edit, no prompt>
 ## Accepted risks      <from accepted_risks; ⚠ only on context change / review_after>
 ## Blind spots         <what was NOT verified and what that means>
 ## Open gaps           <from gaps:, each with what unblocks it>
-## Verdict             "Compliant on the verified scope", or the honest sentence the situation calls for
+## Verdict             "Compliant on the verified scope"; "No text change needed" when every finding is below the threshold (a successful result, no build); or the honest sentence the situation calls for
 ```
 
 Trailer, fenced, machine-readable (build step B1 parses it, build step B6 updates it):
@@ -127,8 +133,8 @@ Trailer, fenced, machine-readable (build step B1 parses it, build step B6 update
 ```yaml
 treated: none                      # none | partial | full — stamped by build, never by audit
 findings:
-  - { id: JEUX-REGL-01, severity: P1, docs: [reglement-jeu], action: create, status: open }
-  - { id: SYNC-VERSION-01, severity: P2, docs: [cgv], action: fix-constant, status: open }
+  - { id: JEUX-REGL-01, severity: P1, threshold: T2, docs: [reglement-jeu], action: create, status: open }
+  - { id: SYNC-VERSION-01, severity: P2, threshold: T1, docs: [cgv], action: fix-constant, status: open }
   # action: create | amend | fix-constant | fix-code | register-gap | add-check | ask-professional
   # status: open (audit writes only this) | applied | skipped | obsolete — updated by build step B6
 ```

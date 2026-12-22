@@ -92,6 +92,22 @@ accepted_risks:                      # conscious human decisions — treated lik
     accepted_by: "Jane Doe"
     review_after: null               # optional date that reopens the question
 
+frozen:                             # texts the owner validated; written only after an explicit go (churn.md §3)
+  - { doc: cgv, version: "1.2", validated_at: 2026-08-20, sha256: "<hash of the authoritative-locale file(s), line endings normalised>", note: "" }
+
+deferred:                            # below-threshold items: no edit, no prompt; ship with the next needed version (churn.md §2)
+  - id: DEF-01
+    doc: privacy
+    locus: "messages/fr.json :: legal.privacy.retention.body"
+    wanted: "name the log retention period in the same sentence as the purpose"
+    why_below_threshold: "wording only: the period is already stated two paragraphs later"
+    since: 2026-08-20
+
+reacceptance:                        # per-document level: silent-fix | in-app-information | acceptance (churn.md §9)
+  privacy: in-app-information
+  cgu: acceptance
+  cgv: acceptance
+
 # --- local: machine-specific / non-public (gitignore .claude/legal.local.yml) ---
 local:
   private_docs: "private/"           # GDPR register (registre RGPD), DPA PDFs, unpublishable analyses
@@ -112,6 +128,10 @@ quirks:
 - **`gaps:`** — the skill appends on unanswered interview questions, flips `status: answered` when the human supplies the value (next build patches exactly that slot and evaluates a version bump), `resolved` once published. `placeholder` holds the published text (French for a French site) **verbatim** — V3 greps for it. Internal (non-published) docs may instead carry `[À COMPLÉTER — GAP-nn : <what>]`; that string then goes in `placeholder`.
 - **`accepted_risks:`** — written only after an explicit AskUserQuestion confirmation at the moment the point surfaces (interview, hard gate, or audit triage). Verify shows the covered check as WAIVED (one quiet footer line); build/interview never re-ask; **only audit re-lists them** (dedicated "Accepted risks" section, original severity), and only a context change (e.g. accepted in preprod, payments now live) or a passed `review_after` reopens the decision.
 
+- **`frozen:`** — added by build after the owner's go (or on an explicit "this text is validated"); never by audit. Audit reopens a frozen passage only with code/law evidence dated after `validated_at`; verify V10 recomputes `sha256`. Re-freeze (new entry, newer `version`) after each validated build.
+- **`deferred:`** — appended by audit triage; removed when shipped (build, B6) or when the subject disappeared. Never listed as findings, never prompts anyone.
+- **`reacceptance:`** — per-document level; missing key => asked at the hard gate with `user_config.legal_reacceptance_default` pre-selected, answer recorded. Never filled silently.
+
 ## Freshness / drift
 
-Detection re-runs every invocation; `detected_at.sha` is the timestamp (the git SHA is the stamp). Structural drift (substrate moved, a version_ref path died) updates the file with a one-line report. Human-authored drift (`quirks`, `accepted_risks`, `origin: human` checks, confirmed `editor:` fields) keeps the stored value and reports the diff; it never overwrites and never asks. `last_audit.kb_state` older than 6 months on any area ⇒ build warns that consumed findings may rest on stale law and re-verifies them before acting.
+Detection re-runs every invocation; `detected_at.sha` is the timestamp (the git SHA is the stamp). Structural drift (substrate moved, a version_ref path died) updates the file with a one-line report. Human-authored drift (`quirks`, `accepted_risks`, `frozen`, `reacceptance`, `origin: human` checks, confirmed `editor:` fields) keeps the stored value and reports the diff; it never overwrites and never asks. `last_audit.kb_state` older than 6 months on any area ⇒ build warns that consumed findings may rest on stale law and re-verifies them before acting.

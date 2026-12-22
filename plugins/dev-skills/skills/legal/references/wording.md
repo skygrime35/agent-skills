@@ -2,6 +2,8 @@
 
 Load before drafting or rewording any user-facing clause. The point: a clause can be simultaneously valid, honest, and non-frightening. The French phrase « Abonnement avec obligation d'achat » ("subscription with purchase obligation") is legally sound and commercially self-harming; the rewrite keeps the legal effect and drops the fear. The French quotes below are sample output text for French-language sites; everything else in this file is instructions. For other audience languages, translate the rewrites faithfully, keeping the mandated phrases of the red lines in the wording the applicable law requires.
 
+**Scope.** This file governs passages that are being drafted or changed anyway (a finding or product change in `references/churn.md`). It is never a reason to reword a published or frozen passage: a clause that is valid and true stays byte-identical even if the rewrite table would phrase it better.
+
 ## 1. Doctrine (three rules, in order)
 
 1. **Exact beats reassuring.** A rewrite that changes the legal effect is forbidden, however friendly. Reassuring ≠ hiding obligations.

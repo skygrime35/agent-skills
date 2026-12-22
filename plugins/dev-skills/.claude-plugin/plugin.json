@@ -1,6 +1,6 @@
 {
   "name": "dev-skills",
-  "version": "1.13.1",
+  "version": "1.14.0",
   "description": "Governed workflows for agentic docs, agent orchestration, test coverage, preprod testing, guided and autonomous manual acceptance tests with a review fix-loop, safe merges, legal texts and new projects",
   "author": {
     "name": "Romain Gadani"
@@ -192,6 +192,17 @@
       "title": "Minimum age default",
       "description": "Default minimum user age",
       "default": 15
+    },
+    "legal_reacceptance_default": {
+      "type": "string",
+      "title": "Re-acceptance level default",
+      "description": "Default level when a legal text changes and the project has not chosen one for that document: silent-fix (no prompt), in-app-information (users told, no blocking acceptance), acceptance (users must accept again). Always shown with its user-facing cost at the build hard gate, never applied silently.",
+      "options": [
+        "silent-fix",
+        "in-app-information",
+        "acceptance"
+      ],
+      "default": "in-app-information"
     },
     "legal_report_language": {
       "type": "string",

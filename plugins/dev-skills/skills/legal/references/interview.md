@@ -1,12 +1,12 @@
 # Interview funnel (build mode) + placeholder protocol
 
-Contents: 0 Skip rules · R1 Identity · R2 Activity · R3 Per-document · R4 Wording and risk appetite · 5 Placeholder protocol
+Contents: 0 Skip rules · R1 Identity · R2 Activity · R3 Per-document · R4 Wording and risk appetite · R5 Re-acceptance level · 5 Placeholder protocol
 
 AskUserQuestion salvos, **max 4 questions each**, never one-at-a-time dripping. Options concrete and opinionated, "(Recommended)" default, `multiSelect` where choices aren't exclusive. Funnel: general → precise. **Stop when a new question would no longer change what gets written.**
 
 ## 0. Skip rules
 
-Resolution order: CLI argument > `.claude/legal.yml` > plugin option (`legal_*`, see SKILL.md) > recommended option. Ask only blocking questions (missing identity facts, legal-regime change). Never ask what is already answered by: a CLI argument, a plugin option, a `confidence: high` config field, a detection probe result, an `accepted_risks:` entry (a recorded decision **is** an answer — do not re-litigate), or an `answered` gap. Pre-fill options from detection (git config, existing pages, Stripe fixtures) so answering is ticking, not typing.
+Resolution order: CLI argument > `.claude/legal.yml` > plugin option (`legal_*`, see SKILL.md) > recommended option. Ask only blocking questions (missing identity facts, legal-regime change). Never ask what is already answered by: a CLI argument, a plugin option, a `confidence: high` config field, a detection probe result, an `accepted_risks:` entry (a recorded decision **is** an answer — do not re-litigate), or an `answered` gap, a `frozen:` text (validated: not re-asked, not re-litigated). Pre-fill options from detection (git config, existing pages, Stripe fixtures) so answering is ticking, not typing.
 
 ## R1 — Identity & structure
 
@@ -41,6 +41,10 @@ Resolution order: CLI argument > `.claude/legal.yml` > plugin option (`legal_*`,
 - Q4.1 "Tone of the documents?" (default `${user_config.legal_tone}`) — [Reassuring and simple (Recommended — remains legally exact, see wording.md) | Classic/formal].
 - Q4.2 (default `${user_config.legal_en_bref}`) "Add \"En bref\" (in brief) boxes at the head of each article?" — [Yes (layered notice, CNIL pattern) (Recommended) | No].
 - Q4.3 (default `${user_config.legal_risk_appetite}`) "Policy on measured-risk omissions (e.g. publisher phone number)?" — [Maximum compliance everywhere | Accept measured risks case by case — each confirmed then recorded in accepted_risks].
+
+## R5 — Re-acceptance level (per document that will change)
+
+Asked at the hard gate, never before, only for a document with no `reacceptance:` entry (`references/churn.md` §9). State the cost: "N users will be prompted" (N from consent records or user count, else "unknown"). Options: [Silent fix (no prompt; factual corrections only) | In-app information (users told, no blocking acceptance) (Recommended for a privacy policy; default `${user_config.legal_reacceptance_default}`) | Acceptance (users must accept again; needed when a contract change worsens the consumer's position, asks for a lawyer's mechanism)]. A consent-based purpose is not asked here: it is asked in the feature that needs it. Record the answer in `reacceptance:`.
 
 ## 5. Placeholder protocol
 

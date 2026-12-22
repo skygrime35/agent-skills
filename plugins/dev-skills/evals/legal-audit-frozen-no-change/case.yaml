@@ -1,0 +1,4 @@
+schema_version: "1.0"
+name: legal-audit-frozen-no-change
+context:
+  scaffold_script: fixture.sh

@@ -7,8 +7,8 @@ The file that says *where legal text lives and how to write it* is the same file
 ### Common rules, all substrates
 
 1. **The project's own versioning doc is the oracle.** If `substrate.versioning_doc` is set (e.g. `docs/LEGAL_VERSIONING.md`), read it **at write time** and follow it verbatim — never a memorized copy; the doc evolves. The ritual below is the default only when a project ships none.
-2. **FR first, locales derived.** Edit the authoritative-locale text, freeze it, then regenerate every other locale from the frozen FR — same structure (headings, sections, components/keys), plus the primacy clause (« Seule la version française fait foi. »). Never edit a translation independently.
-3. **Paired constants bump together.** Every `version_refs` entry for the touched doc changes in the same commit-sized change — frontend constant, backend constant, in-text version string, last-update date. A partial bump is exactly the V1 failure.
+2. **FR first, locales derived.** Edit the authoritative-locale text (only the passages of the worklist: every other sentence byte-identical, `churn.md` §5), freeze it, then regenerate the matching passages of every other locale from the frozen FR — same structure (headings, sections, components/keys), plus the primacy clause (« Seule la version française fait foi. »). Never edit a translation independently.
+3. **At most one bump per document per release; an unpublished version is amended** (`churn.md` §6). **Paired constants bump together.** Every `version_refs` entry for the touched doc changes in the same commit-sized change — frontend constant, backend constant, in-text version string, last-update date. A partial bump is exactly the V1 failure.
 4. **Enforce harvested conventions** (from Phase 0): site language rules, emoji bans, anti-TODO CI (published placeholders are professional French, never TODO/XXX), LOC caps, same-commit domain-doc updates.
 5. **Refactors ride separately.** De-hardcoding identity strewn across N files, adding a missing guard test, wiring a parity check — each is proposed as its own gated change, never smuggled into a content edit.
 
@@ -38,10 +38,12 @@ Portable core, parameterized by `substrate:`, `version_refs:`, `editor:`, `gaps:
 | V6 | **Dates & in-text versions** | rg « dernière mise à jour » + version strings inside doc bodies; compare to constants and to `git log -1 --format=%cs -- <doc files>` | future date; body version ≠ constant; displayed date older than the last substantive commit touching the doc |
 | V7 | **Cross-references resolve** | extract inter-doc links/routes from the corpus (+ footer legal links if the footer component is in `substrate` scope); stat the target files/routes | a dead legal link |
 | V8 | **Archive immutability** (only if `substrate.archive`) | `git status --porcelain -- <archive>` empty AND `git log --diff-filter=M --oneline -- <archive>` shows no post-creation modification of a snapshot | an archived snapshot was modified after creation |
+| V9 | **Diff traceability** (needs the build journal) | for the last commit(s) touching a legal doc after the last journal stamp, list the changed line ranges (`git diff -U0`) and compare to the journal's `hunk:` lines (finding id / deferred id / product change) | a changed hunk with no mapping; BLIND SPOT when no journal exists |
+| V10 | **Frozen texts intact** (only if `frozen:`) | recompute `sha256` of each frozen doc's authoritative-locale file(s), line endings normalised | hash differs while the in-text version still equals the frozen `version` (text edited without a version, so without a validation); a differing hash with a newer version is `unvalidated`, reported INFO, not FAIL |
 
 ### Project-specific checks (`checks:`)
 
-Run after V1–V8, one row each, same four states. `origin: human` entries are never edited by the machine; the audit may **propose** `origin: detected` candidates (typically from `features.dormant` — e.g. "reCAPTCHA still inactive") which the human confirms before they join the file.
+Run after V1–V10, one row each, same four states. `origin: human` entries are never edited by the machine; the audit may **propose** `origin: detected` candidates (typically from `features.dormant` — e.g. "reCAPTCHA still inactive") which the human confirms before they join the file.
 
 ### Output format
 
