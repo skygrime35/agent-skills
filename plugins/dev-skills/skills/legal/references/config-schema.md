@@ -54,7 +54,7 @@ features:                            # refreshed each detection; evidence-backed
 
 law_profile:
   access: public                     # public | gated(<mechanism>) | unknown — gated (login wall, basic auth, allowlist) does not trigger the public-site documents
-  professional_referral: ask         # ask | never — overrides the plugin option
+  professional_referral: ask         # ask | never, or a map { lawyer: ask, ip_counsel: never, accountant: ask } — overrides the plugin option
   jurisdiction: fr-eu
   b2c: true
   regime_notes: ["free predictions — outside the gambling scope (L320-1 CSI), to be preserved"]
