@@ -27,7 +27,7 @@ Wording, style, extra detail, better phrasing, harmonisation and "more complete"
 - `i18n-json`: `range: {key: [legal, cgv]}`; `jq -S -c 'getpath(["legal","cgv"])' <file> | sha256sum` (sorted keys, compact: key order and whitespace do not matter).
 - `inline-code` or several documents in one file: `range: {start: "<unique marker line text>", end: "<unique marker line text>"}`; `awk -v s="<start>" -v e="<end>" 'index($0,s){f=1} f{print} index($0,e){f=0}' <file> | tr -d '\r' | sha256sum`. Markers are text anchors (a heading, a component name, a comment), not line numbers.
 
-**Projects older than `frozen:`.** When a past build's go is recorded (journal or audit trailer `treated`/Treatment section), propose the version that go shipped as a frozen candidate (the owner confirms; `validated_at` = that go's date, hash recomputed from that revision). Later versions are `unvalidated`, and T4 measures product change from the document's last version, not from the first.
+**Projects older than `frozen:`.** When a past build's go is recorded (journal or audit trailer `treated`/Treatment section), propose the version that go shipped as a frozen candidate (the owner confirms; `validated_at` = that go's date, hash recomputed from that revision). A superseded version is never proposed as a frozen candidate. Later versions are `unvalidated`, and T4 measures product change from the document's last version, not from the first.
 
 If the document cannot be isolated (no stable marker, text assembled at runtime), the entry carries `range: unisolable`, V10 reports a BLIND SPOT for it (never a FAIL), and the audit's frozen rule relies on the owner's recorded validation date alone. Written only after the owner's explicit go (hard gate, or an explicit "this text is validated"), never by audit.
 
@@ -51,7 +51,7 @@ At most **one new version per document per release**. An edit to a version that 
 
 Every audit report starts, right after the disclaimer, with one line per document, documents with identical figures grouped on one line (`Churn cgu, cgv: ...`); a document never published (draft only) counts 0 versions and 0 prompts; when the production branch is absent, versions are counted from the archive index and the line says so; with no corpus at all, a single line (`Churn: no published legal text`):
 
-`Churn <doc>: <N> versions published and <M> re-acceptance prompts in the last 12 months; proposed changes would add <n> version(s) and <m> prompt(s); missed earlier: <k>.`
+`Churn <doc>: <N> versions published and <M> re-acceptance prompt campaigns in the last 12 months (users prompted: <count per campaign, or unknown>); proposed changes would add <n> version(s) and <m> prompt(s); missed earlier: <k>.`
 
 A version is a distinct in-text version value that reached the production branch in the window; a republication under the same number counts as a `revision` (reported as `R revisions`, not as versions). Source: `git log` on the version constants and the doc files, and the project's consent records when readable (otherwise "prompts: unknown (consent records not readable)", a blind spot, never a guess). "Missed earlier" counts findings about something that already existed at the previous audit (feature, data use or text already there): such a finding is tagged `missed-earlier` in the report (an inventory row present before but absent from the previous inventory counts too, `inventory.md` §3); the count is the measure of piecemeal auditing.
 
