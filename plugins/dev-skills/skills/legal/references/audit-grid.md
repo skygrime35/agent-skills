@@ -144,6 +144,7 @@ Trailer, fenced, machine-readable (build step B1 parses it, build step B6 update
 
 ```yaml
 treated: none                      # none | partial | full — stamped by build, never by audit
+inventory: complete                # complete | partial — missing field counts as partial (inventory.md §1b)
 findings:
   - { id: JEUX-REGL-01, severity: P1, threshold: T2, docs: [reglement-jeu], action: create, status: open }
   # supersedes: [OLD-ID-02] on a merged finding; threshold: n/a on fix-code, add-check, register-gap, ask-professional

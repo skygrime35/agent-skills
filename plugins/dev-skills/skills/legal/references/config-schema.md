@@ -62,6 +62,7 @@ law_profile:
 last_audit:
   path: ".claude/legal/audit-2026-08-09-ab12cd3.md"
   sha: ab12cd3
+  inventory: complete              # complete | partial — mirrored from the report trailer; missing counts as partial; build B1 reads it
   treated: none                    # none | partial | full — mirrored from the report trailer by build step B6
   open_findings: 7                 # open + skipped count; 0 <=> treated: full; drives bare-/legal routing
   kb_state: { rgpd: 2026-08, conso: 2026-08, lcen-dsa: 2026-08, structure: 2026-08 }
