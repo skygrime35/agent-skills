@@ -27,7 +27,7 @@ editor:                              # public legal-notice data; asked once, the
   confidence: high                   # low ⇒ listed in the Phase 0 plan confirmation (blocking only if it changes the corpus)
 
 substrate:
-  kind: i18n-json                    # mdx-routes | i18n-json | markdown | none
+  kind: i18n-json                    # mdx-routes | i18n-json | markdown | inline-code | none
   authoritative_locale: fr           # the binding version (faisant foi)
   locales: [fr, en, es, de]
   paths: { fr: messages/fr.json }   # mdx: a glob with {loc}; markdown: a dir
@@ -53,6 +53,8 @@ features:                            # refreshed each detection; evidence-backed
       consequence: "activation => third-party _GRECAPTCHA cookie => consent banner mandatory (breaks the art. 82 LIL no-banner regime)"
 
 law_profile:
+  access: public                     # public | gated(<mechanism>) | unknown — gated (login wall, basic auth, allowlist) does not trigger the public-site documents
+  professional_referral: ask         # ask | never — overrides the plugin option
   jurisdiction: fr-eu
   b2c: true
   regime_notes: ["free predictions — outside the gambling scope (L320-1 CSI), to be preserved"]
@@ -93,7 +95,7 @@ accepted_risks:                      # conscious human decisions — treated lik
     review_after: null               # optional date that reopens the question
 
 frozen:                             # texts the owner validated; written only after an explicit go (churn.md §3)
-  - { doc: cgv, version: "1.2", validated_at: 2026-08-20, sha256: "<hash of the authoritative-locale file(s), line endings normalised>", note: "" }
+  - { doc: cgv, version: "1.2", validated_at: 2026-08-20, range: { key: [legal, cgv] }, sha256: "<hash of the document's own text, churn.md §3>", note: "" }
 
 deferred:                            # below-threshold items: no edit, no prompt; ship with the next needed version (churn.md §2)
   - id: DEF-01
@@ -128,7 +130,7 @@ quirks:
 - **`gaps:`** — the skill appends on unanswered interview questions, flips `status: answered` when the human supplies the value (next build patches exactly that slot and evaluates a version bump), `resolved` once published. `placeholder` holds the published text (French for a French site) **verbatim** — V3 greps for it. Internal (non-published) docs may instead carry `[À COMPLÉTER — GAP-nn : <what>]`; that string then goes in `placeholder`.
 - **`accepted_risks:`** — written only after an explicit AskUserQuestion confirmation at the moment the point surfaces (interview, hard gate, or audit triage). Verify shows the covered check as WAIVED (one quiet footer line); build/interview never re-ask; **only audit re-lists them** (dedicated "Accepted risks" section, original severity), and only a context change (e.g. accepted in preprod, payments now live) or a passed `review_after` reopens the decision.
 
-- **`frozen:`** — added by build after the owner's go (or on an explicit "this text is validated"); never by audit. Audit reopens a frozen passage only with code/law evidence dated after `validated_at`; verify V10 recomputes `sha256`. Re-freeze (new entry, newer `version`) after each validated build.
+- **`frozen:`** — `range` and hash commands in `churn.md` §3 (document text only; `unisolable` => V10 BLIND SPOT). Added by build after the owner's go (or on an explicit "this text is validated"); never by audit. Audit reopens a frozen passage only with code/law evidence dated after `validated_at`; verify V10 recomputes `sha256`. Re-freeze (new entry, newer `version`) after each validated build.
 - **`deferred:`** — appended by audit triage; removed when shipped (build, B6) or when the subject disappeared. Never listed as findings, never prompts anyone.
 - **`reacceptance:`** — per-document level; missing key => asked at the hard gate with `user_config.legal_reacceptance_default` pre-selected, answer recorded. Never filled silently.
 

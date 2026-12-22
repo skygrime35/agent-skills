@@ -193,6 +193,16 @@
       "description": "Default minimum user age",
       "default": 15
     },
+    "legal_professional_referral": {
+      "type": "string",
+      "title": "Professional referral",
+      "description": "ask: audits emit ASK-A-PROFESSIONAL findings (lawyer, accountant) for points out of the skill's scope. never: the owner decided against professional review; the skill gives its best analysis with its uncertainty stated instead.",
+      "options": [
+        "ask",
+        "never"
+      ],
+      "default": "ask"
+    },
     "legal_reacceptance_default": {
       "type": "string",
       "title": "Re-acceptance level default",

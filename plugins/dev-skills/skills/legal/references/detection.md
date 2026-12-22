@@ -17,9 +17,13 @@ find PROJECT_ROOT -name 'content.*.mdx' -not -path '*/node_modules/*' | grep -iE
 for f in $(find PROJECT_ROOT -path '*/node_modules' -prune -o \( -path '*messages*' -o -path '*locales*' -o -path '*i18n*' \) -name '*.json' -print); do jq -r 'paths(..; type=="object") | join(".")' "$f" 2>/dev/null | grep -m1 '^legal$' && echo "HIT $f"; done
 # plain markdown / templated HTML
 rg -li 'mentions légales|conditions générales' PROJECT_ROOT --glob '*.{md,mdx,html,vue,svelte}' -g '!node_modules'
+# text written inline in code (component or template, no content file)
+rg -li 'mentions légales|conditions générales|politique de confidentialité|privacy policy|terms of service' PROJECT_ROOT --glob '*.{tsx,jsx,vue,svelte,py,html,erb,twig}' -g '!node_modules'
 ```
 
-Record: `substrate.kind` (`mdx-routes` | `i18n-json` | `markdown` | `none`), `substrate.paths` (per locale or glob), `substrate.key_prefix` (i18n only), `substrate.locales` + `substrate.authoritative_locale` (from i18n config, `next-intl` setup, or an explicit primacy clause in the texts), `substrate.archive` (an `archive/` dir with version snapshots), `substrate.versioning_doc` (search `AGENTS*/`, `docs*/`, `DOCS*/` for a legal-versioning procedure file). `none` ⇒ blank regime: build will propose a substrate fitting the stack and ask.
+A hit on "legal", "terms", "cgu" or "cgv" counts only with **document context**: a heading, a route or page title, a document body of prose, a version constant tied to a document. Identifiers such as a `legal.ts` listing game moves, a `terms` variable in a math or search module, or `legal` in `isLegalMove` are not legal documents; record them as rejected hits, not corpus.
+
+Record: `substrate.kind` (`mdx-routes` | `i18n-json` | `markdown` | `inline-code` | `none`; `inline-code` = the document text lives in a component or template next to other code), `substrate.paths` (per locale or glob), `substrate.key_prefix` (i18n only), `substrate.locales` + `substrate.authoritative_locale` (from i18n config, `next-intl` setup, or an explicit primacy clause in the texts), `substrate.archive` (an `archive/` dir with version snapshots), `substrate.versioning_doc` (search `AGENTS*/`, `docs*/`, `DOCS*/` for a legal-versioning procedure file). Also record `law_profile.access`: `public`, `gated(<mechanism>)` (auth wall on every route, basic auth, IP allowlist, private network) or `unknown`; a gated site does not trigger the public-site documents (mentions légales, cookie page) until the project says otherwise. `none` ⇒ blank regime: build will propose a substrate fitting the stack and ask.
 
 ## 2. Version constants + consent machinery
 
@@ -29,7 +33,7 @@ rg -ln 'ConsentLog|consent_log|cgu_accepted_at|cgv_accepted_at|accepted_at.*vers
 rg -n '"version"|lastUpdate|derniere_mise_a_jour|Dernière mise à jour' <substrate files> | head -20
 ```
 
-Record: every `version_refs` entry — `{doc, ref: file, extract: constant-or-key}` — including the **in-text** version strings inside the published docs themselves. Paired constants (frontend + backend for the same doc) are the highest-value entries: they are V1's raw input. Also record consent-proof machinery (append-only tables, snapshot fields, re-acceptance banners) — build step B4's gate must state the re-consent consequence, which only exists if this machinery does.
+Record: every `version_refs` entry — `{doc, ref: file, extract: constant-or-key}` — including the **in-text** version strings inside the published docs themselves. Paired constants (frontend + backend for the same doc) are the highest-value entries: they are V1's raw input. Also record whether **acceptance machinery** exists (recorded acceptance with version, blocking prompt, constant compared at login/checkout): `acceptance` is not offered without it (`churn.md` §9). Also record consent-proof machinery (append-only tables, snapshot fields, re-acceptance banners) — build step B4's gate must state the re-consent consequence, which only exists if this machinery does.
 
 ## 3. Legally relevant features (each with `confidence: high|low` + evidence)
 

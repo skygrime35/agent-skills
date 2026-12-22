@@ -2,7 +2,7 @@
 
 Load in audit (triage of every finding), build (B1, B3, B4) and verify (V9, V10). Purpose: published texts change only for a reason that matters to the reader, only where that reason applies, and users are prompted only as often as the project chose. Long, detailed, precise texts are fine and wanted: this file never asks to shorten, generalise or restructure a text.
 
-Contents: 1 Change threshold · 2 Deferred queue · 3 Frozen validated texts · 4 Code first · 5 Local diffs · 6 Version discipline · 7 Churn line · 8 Exhaustive single pass · 9 Re-acceptance ladder · 10 Empty result
+Contents: 1 Change threshold · 2 Deferred queue · 3 Frozen validated texts · 4 Code first · 5 Local diffs · 6 Version discipline · 7 Churn line · 8 Exhaustive single pass (+ web skip) · 9 Re-acceptance ladder · 10 Empty result
 
 ## 1. Change threshold
 
@@ -13,7 +13,7 @@ A finding may propose a **text edit** only if at least one reason holds, and it 
 - **T3 law**: the law requires a mention the text lacks (quote the article and the source, per `knowledge-base.md`).
 - **T4 product change**: the product really changes a data use, a recipient, a price or a right since the text was last validated.
 
-Wording, style, extra detail, better phrasing, harmonisation and "more complete" are **never** a reason. A finding with no reason is not a P0-P3 finding: it goes to the deferred queue (section 2), at its honest severity (P3 at most; no inflation to make it clear the bar). A finding that proposes only a code change, a check or a gap entry is outside the threshold (no text edit).
+Wording, style, extra detail, better phrasing, harmonisation and "more complete" are **never** a reason. A finding with no reason is not a P0-P3 finding: it goes to the deferred queue (section 2), at its honest severity (P3 at most; no inflation to make it clear the bar). A finding whose action involves no text edit (`fix-code`, `add-check`, `register-gap`, `ask-professional`, `fix-constant`) is an **ordinary finding**, reported at its severity: the threshold does not apply, its `threshold:` value is `n/a (no text edit)`, and it is never deferred.
 
 ## 2. Deferred queue
 
@@ -21,7 +21,13 @@ Wording, style, extra detail, better phrasing, harmonisation and "more complete"
 
 ## 3. Frozen validated texts
 
-`frozen:` in `.claude/legal.yml`: one entry per document the owner validated: `doc`, `version`, `validated_at`, `sha256` (of the authoritative-locale file(s), line endings normalised), optional `note`. Written only after the owner's explicit go (hard gate, or an explicit "this text is validated"), never by audit.
+`frozen:` in `.claude/legal.yml`: one entry per document the owner validated: `doc`, `version`, `validated_at`, `range` (what is hashed), `sha256`, optional `note`. The hash covers **the document's own text only**, never a larger file around it, so an unrelated edit in the same file cannot move it. Commands, run from the project root (`tests/legal/test_frozen_hash.py` exercises them):
+
+- Whole file per document (`mdx-routes`, `markdown`): `range: file`; `tr -d '\r' < <file> | sha256sum`.
+- `i18n-json`: `range: {key: [legal, cgv]}`; `jq -S -c 'getpath(["legal","cgv"])' <file> | sha256sum` (sorted keys, compact: key order and whitespace do not matter).
+- `inline-code` or several documents in one file: `range: {start: "<unique marker line text>", end: "<unique marker line text>"}`; `awk -v s="<start>" -v e="<end>" 'index($0,s){f=1} f{print} index($0,e){f=0}' <file> | tr -d '\r' | sha256sum`. Markers are text anchors (a heading, a component name, a comment), not line numbers.
+
+If the document cannot be isolated (no stable marker, text assembled at runtime), the entry carries `range: unisolable`, V10 reports a BLIND SPOT for it (never a FAIL), and the audit's frozen rule relies on the owner's recorded validation date alone. Written only after the owner's explicit go (hard gate, or an explicit "this text is validated"), never by audit.
 
 A later audit may reopen a frozen passage only with **evidence that code or law changed since `validated_at`**: a commit touching the relevant feature after that date, or a knowledge-base entry whose `reviewed_at` is later and whose rule changed. Otherwise the finding is dropped from the findings list and printed in the "Already validated" section (id, document, version, one line). Evidence is cited in the finding (`file:line` or dated source). Reopening is per passage, not per document: the rest of the document stays frozen.
 
@@ -41,7 +47,7 @@ At most **one new version per document per release**. An edit to a version that 
 
 ## 7. Churn line
 
-Every audit report starts, right after the disclaimer, with one line per document:
+Every audit report starts, right after the disclaimer, with one line per document, documents with identical figures grouped on one line (`Churn cgu, cgv: ...`); a document never published (draft only) counts 0 versions and 0 prompts; with no corpus at all, a single line (`Churn: no published legal text`):
 
 `Churn <doc>: <N> versions published and <M> re-acceptance prompts in the last 12 months; proposed changes would add <n> version(s) and <m> prompt(s); missed earlier: <k>.`
 
@@ -49,7 +55,9 @@ Source: `git log` on the version constants and the doc files, and the project's 
 
 ## 8. Exhaustive single pass
 
-An audit covers every detected feature and every document of the corpus once, and reports all gaps together, so the next audit does not discover old gaps piecemeal. Work package 8 (arbitration) checks that every row of the grid for every applicable domain has a result (finding, pass, or blind spot) before the report is written; an uncovered row is a blind spot named in the report, not silently skipped.
+An audit covers every detected feature and every document of the corpus once, and reports all gaps together, so the next audit does not discover old gaps piecemeal. Work package 8 (arbitration) checks that every row of the grid for every applicable domain has a result (finding, pass, or blind spot) before the report is written; an uncovered row is a blind spot named in the report, not silently skipped. Rows whose feature is absent are recorded together in **one N/A line** (feature list), not row by row. When the required minimum is empty, or the corpus is small and single-substrate, the audit runs inline in one pass (no work-package fan-out).
+
+Web research (audit work package 7) is skipped when every knowledge-base entry the findings rest on is `volatility: stable` and under 6 months old. A freshly checked official page that shows no change since the entry's `reviewed_at` counts as confirmed: bump `reviewed_at` and keep the source line, no further research on that entry.
 
 ## 9. Re-acceptance ladder
 
@@ -57,13 +65,13 @@ Three levels, cheapest first, chosen **per document** (key `reacceptance:` in `.
 
 1. `silent-fix`: factual correction with no effect on rights, data or money (typo, corrected reference, address update). No prompt, no new acceptance record. Still a version per section 6 only when the project's ritual requires one.
 2. `in-app-information`: users are told in the app (banner, notification) what changed, without a blocking acceptance.
-3. `acceptance`: users must accept again before continuing.
+3. `acceptance`: users must accept again before continuing. It needs acceptance machinery (a recorded acceptance with version, a blocking prompt, a version constant compared at login or checkout; detection §2). Without it the level is **not offered**: the gate says it is impossible here and names the build cost of adding the machinery as a separate gated change.
 
 What the law says (sources dated 2026-12-22):
 
 - A **privacy policy is information**, not a contract: arts. 12-14 GDPR oblige the controller to inform; they do not require the data subject's acceptance. The Article 29 Working Party transparency guidelines (WP260 rev.01, endorsed by the EDPB, para. 29) require substantive or material changes (a changed purpose, controller or way to exercise rights) to be communicated actively through a channel devoted to the change (email, pop-up...), and say corrections of misspellings or style are not material. So `acceptance` is not legally required for a privacy policy; `in-app-information` is the usual ceiling.
 - **Consent** (art. 6(1)(a), art. 7 GDPR) is its own regime, tied to a purpose: the request must be distinguishable from other matters (art. 7(2)) and withdrawable (art. 7(3)). A consent-based purpose is asked **in the feature that needs it**, at the moment of use, never bundled into a general terms re-acceptance.
-- A **contract change** (CGU, CGV) binds existing users only per contract and consumer law: clauses letting the professional change unilaterally a contract's duration, characteristics or price are on the French blacklist of unfair terms (art. R212-1 Code de la consommation), other unilateral changes of rights and obligations on the grey list (art. R212-2); source: DGCCRF clauses abusives fiche, consulted 2026-12-22; sub-paragraph numbering not re-verified on Legifrance (403 at consultation): re-verify before quoting numbers. A change that worsens the consumer's position is therefore a case for `acceptance` or a compliant notice with a right to terminate: emit an `ASK-A-PROFESSIONAL` finding (consumer-law lawyer) for the exact mechanism, never a generated clause.
+- A **contract change** (CGU, CGV) binds existing users only per contract and consumer law: clauses letting the professional change unilaterally a contract's duration, characteristics or price are on the French blacklist of unfair terms (art. R212-1 Code de la consommation), other unilateral changes of rights and obligations on the grey list (art. R212-2); source: DGCCRF clauses abusives fiche, consulted 2026-12-22; sub-paragraph numbering not re-verified on Legifrance (403 at consultation): re-verify before quoting numbers. A change that worsens the consumer's position is therefore a case for `acceptance` or a compliant notice with a right to terminate: emit an `ASK-A-PROFESSIONAL` finding (consumer-law lawyer) for the exact mechanism, never a generated clause, subject to `professional_referral` (`audit-grid.md` §0): with `never`, give the skill's best analysis and state its uncertainty instead.
 
 The hard gate (B4) states per document the chosen level and the user-facing cost: "N users will be prompted" (N from consent records or user count; "unknown" if unreadable). The skill never picks a prompting level silently: a document without a `reacceptance:` entry is asked at the gate with the recommended level pre-selected, and the answer is recorded.
 

@@ -20,6 +20,10 @@ Default ritual: (a) if `substrate.archive` is set and the doc is archivable, sna
 
 (a) Edit `legal.*` values in the authoritative locale file; (b) mirror the **exact key set** to every other locale file — parity is a check, so it is also a write rule: no missing key, no extra key; (c) bump the in-text version string and the backend constant together; (d) placeholders use professional French compatible with the project's anti-TODO CI; (e) run the key-parity script if the project has one, else the V2 probe.
 
+### inline-code (text written in a component or template)
+
+(a) Locate the document's block by its start and end markers (the same ones as `frozen[].range`); (b) edit only the sentences of the worklist inside the block, leaving JSX/markup, props, classes and neighbouring blocks byte-identical; (c) other locales: the project's own mechanism (a sibling component per locale, or a catalog), regenerated from the frozen FR for the changed passage only; (d) bump the version constant tied to the document in the same change; (e) run the project's type check or build for the touched file. If the text is interleaved with logic so that markers cannot isolate it, propose extracting it to a content file as a separate gated change (rule 5), and mark the freeze `range: unisolable` meanwhile.
+
 ### markdown / blank regime
 
 `markdown`: edit files in place, keep one file per doc per locale, version + date in a header line. `none` (blank): propose a substrate fitting the stack (Next.js app router ⇒ an `(legal)` MDX route group; server-rendered ⇒ templates; static ⇒ `legal/*.md` + routes), ask, record the choice in `substrate:`, then follow that substrate's ritual. Also propose (separate gated change) the footer links block and, if consent is collected, version constants + a consent-proof note.
@@ -39,7 +43,7 @@ Portable core, parameterized by `substrate:`, `version_refs:`, `editor:`, `gaps:
 | V7 | **Cross-references resolve** | extract inter-doc links/routes from the corpus (+ footer legal links if the footer component is in `substrate` scope); stat the target files/routes | a dead legal link |
 | V8 | **Archive immutability** (only if `substrate.archive`) | `git status --porcelain -- <archive>` empty AND `git log --diff-filter=M --oneline -- <archive>` shows no post-creation modification of a snapshot | an archived snapshot was modified after creation |
 | V9 | **Diff traceability** (needs the build journal) | for the last commit(s) touching a legal doc after the last journal stamp, list the changed line ranges (`git diff -U0`) and compare to the journal's `hunk:` lines (finding id / deferred id / product change) | a changed hunk with no mapping; BLIND SPOT when no journal exists |
-| V10 | **Frozen texts intact** (only if `frozen:`) | recompute `sha256` of each frozen doc's authoritative-locale file(s), line endings normalised | hash differs while the in-text version still equals the frozen `version` (text edited without a version, so without a validation); a differing hash with a newer version is `unvalidated`, reported INFO, not FAIL |
+| V10 | **Frozen texts intact** (only if `frozen:`) | recompute `sha256` of each frozen doc's own text per `churn.md` §3 (`range:` subtree, marker block or whole file); `range: unisolable` or a dead marker => BLIND SPOT | hash differs while the in-text version still equals the frozen `version` (text edited without a version, so without a validation); a differing hash with a newer version is `unvalidated`, reported INFO, not FAIL |
 
 ### Project-specific checks (`checks:`)
 

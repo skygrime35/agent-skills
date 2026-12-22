@@ -11,7 +11,7 @@ Plugin options appear in this file as their configured value. In reference files
 
 Makes a web project's legal corpus (CGU, CGV, mentions légales, privacy/cookie policies, giveaway rules) match what its code does and contain nothing its features do not legally require. Auto-detects the substrate (MDX route groups, i18n JSON keys, plain markdown, or none), paired version constants and features on every run; stores non-guessable specifics in `.claude/legal.yml`. Central promise: it never writes a legal statement it cannot source (code, knowledge base, dated official web source, or the human); anything else is a placeholder plus a registered gap.
 
-**Not legal advice: not a substitute for a lawyer.** Every report opens with that disclaimer; the deliverable is a risk-ranked draft with named blind spots. Out of scope (employment contracts, association statutes/PV, fundraising, tax optimization, trademark filings, litigation, non-French/EU regimes): emit `ASK-A-PROFESSIONAL` findings naming the professional, never generated documents.
+**Not legal advice: not a substitute for a lawyer.** Every report opens with that disclaimer; the deliverable is a risk-ranked draft with named blind spots. Out of scope (employment contracts, association statutes/PV, fundraising, tax optimization, trademark filings, litigation, non-French/EU regimes): emit `ASK-A-PROFESSIONAL` findings naming the professional, never generated documents (unless `${user_config.legal_professional_referral}` is `never`: best analysis with its uncertainty stated, see `audit-grid.md` §0).
 
 Findings and reports follow `${user_config.legal_report_language}` (auto = the user's conversation language, fallback en); published legal texts follow the project audience's language (French for French law, the binding version).
 
@@ -80,6 +80,7 @@ Resolution order for every policy answer: command argument > `.claude/legal.yml`
 | `${user_config.legal_mediator_default}` | consumer mediator (médiateur) default when no convention is known |
 | `${user_config.legal_min_age}` | minimum age default |
 | `${user_config.legal_report_language}` | language of findings and reports (`auto` = conversation language, fallback `en`) |
+| `${user_config.legal_professional_referral}` | `ask` emits ASK-A-PROFESSIONAL findings; `never` gives the skill's best analysis with its uncertainty stated (`audit-grid.md` §0) |
 | `${user_config.legal_reacceptance_default}` | default re-acceptance level per document (`silent-fix`, `in-app-information`, `acceptance`); overridden by `reacceptance:` in `.claude/legal.yml`; always shown at the hard gate |
 
 An option never fills a fact that would be published unverified: an identity value from options is shown in the hard-gate diff, and an empty one becomes a placeholder + gap.
@@ -126,7 +127,7 @@ Follow phases in order. TaskCreate the phases at start. Only `build` keeps a jou
 A report printed in the chat starts with the disclaimer as the very first line of the final answer (before any summary, setup recap or fixture note), then follows the same template and language as the file version (`${user_config.legal_report_language}`; auto = the user's conversation language, fallback en): disclaimer first, findings P0→P3 each with What/Where (`file:line`)/Why, blind spots, verdict "compliant on the verified scope" or the list of failures. Never invent identity facts (SIRET, address, host) to fill a finding: name them as missing.
 
 1. **Required-minimum derivation.** Cross detected features × knowledge-base triggers ⇒ the corpus this project legally needs. Diff against the inventory: each missing document is a finding-in-waiting. One salvo only for feature facts detection couldn't settle that change conclusions (e.g. "do the giveaway prizes have real value?").
-2. **Analysis fan-out** — orchestration table (the cost model; `--scope=` prunes rows 3–6; trivial scope ⇒ a one-package table executed by the main loop):
+2. **Analysis fan-out** — skipped (one inline pass by the main loop, absent-feature rows in one N/A line) when the required minimum is empty or the corpus is small and single-substrate. Otherwise the orchestration table (the cost model; `--scope=` prunes rows 3–6; trivial scope ⇒ a one-package table executed by the main loop):
 
 | # | Work package | Files / area | Agent | Depends on | Wave |
 |---|---|---|---|---|---|
@@ -140,7 +141,7 @@ A report printed in the chat starts with the disclaimer as the very first line o
 | 8 | Risk arbitration — severity, dedupe, kill anything without evidence, write the report | all findings | opus-standard | 3–7 | 4 |
 
    Wave-2 agents attach evidence (`file:line` or probe output) to every claim and emit uncertain points as research requests, not conclusions. Wave-3 answers carry source URL + date or degrade to blind spots. Wave 4 runs on `opus-standard`; escalate to `opus-deep` only after a failed arbitration or on explicit user request.
-3. **Triage (`references/churn.md`).** Every finding carries a `threshold:` reason (T1-T4) or goes to `deferred:`; findings on a `frozen:` passage without code/law evidence since validation are dropped into "Already validated"; a code change that makes the text true is proposed before a text edit; the pass is exhaustive (every feature, every document, all gaps together). All findings below the threshold => verdict "no text change needed", no build.
+3. **Triage (`references/churn.md`).** Every finding carries a `threshold:` reason (T1-T4) or goes to `deferred:`; findings on a `frozen:` passage without code/law evidence since validation are dropped into "Already validated"; a code change that makes the text true is proposed before a text edit; the pass is exhaustive (every feature, every document, all gaps together); a site detected as gated does not trigger the public-site documents; web research is skipped when the relevant knowledge-base entries are stable and fresh. All findings below the threshold => verdict "no text change needed", no build.
 4. **Report + registers.** Write `.claude/legal/audit-<YYYY-MM-DD>-<SHORTSHA>.md` in the report language per `references/audit-grid.md` (churn line first, then findings P0→P3 with What/Where/Why/Threshold, **Already validated**, **Deferred**, **Accepted risks** sections, blind spots, machine-readable trailer for build). Update `gaps:`; propose (gated, diff shown) new `checks:` entries and `knowledge-base.md` refreshes (`reviewed_at` bump + sources — the KB is machine-global, every project benefits). Verdict: "compliant on the verified scope".
 
 ## Mode: build
