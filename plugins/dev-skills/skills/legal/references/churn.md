@@ -51,7 +51,7 @@ At most **one new version per document per release**. An edit to a version that 
 
 Every audit report starts, right after the disclaimer, with one line per document, documents with identical figures grouped on one line (`Churn cgu, cgv: ...`); a document never published (draft only) counts 0 versions and 0 prompts; when the production branch is absent, versions are counted from the archive index and the line says so; with no corpus at all, a single line (`Churn: no published legal text`):
 
-`Churn <doc>: <N> versions published and <M> re-acceptance prompt campaigns in the last 12 months (users prompted: <count per campaign, or unknown>); proposed changes would add <n> version(s) and <m> prompt(s); missed earlier: <k>.`
+`Churn <doc>: <N> versions published and <M> blocking acceptance prompts in the last 12 months (users prompted: <count per prompt, or unknown>; information campaigns listed apart, not counted); proposed changes would add <n> version(s) and <m> prompt(s); missed earlier: <k>.`
 
 A version is a distinct in-text version value that reached the production branch in the window; a republication under the same number counts as a `revision` (reported as `R revisions`, not as versions). Source: `git log` on the version constants and the doc files, and the project's consent records when readable (otherwise "prompts: unknown (consent records not readable)", a blind spot, never a guess). "Missed earlier" counts findings about something that already existed at the previous audit (feature, data use or text already there): such a finding is tagged `missed-earlier` in the report (an inventory row present before but absent from the previous inventory counts too, `inventory.md` §3); the count is the measure of piecemeal auditing.
 

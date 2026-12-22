@@ -34,7 +34,7 @@ Findings are emitted in `${user_config.legal_report_language}` (auto = the user'
 
 **Carried rows.** After a treated audit with a large delta, a grid row whose evidence paths have no commit since that audit is `carried` with its previous result and not re-analysed; the report prints the carried list (row, previous result, audit date).
 
-**Re-probe.** Every `applied` finding of the previous report is re-probed by its original check before it is carried; a failure is `reopened`. A marginal numeric mismatch (a figure slightly off the enforced constant, no effect on price or rights) may be P2 with the reason written.
+**Re-probe.** An `applied` finding of the previous report is re-probed when it has an executable check or when its evidence paths changed since treatment (a failure is `reopened`); the others are `carried` and listed. A numeric mismatch with no effect on price, rights or data is deferred (`inventory.md` §2 E6), not a finding. A `checks:` entry with no executable command is a BLIND SPOT, never OK: the audit proposes an executable one.
 
 **Accepted risks.** A finding matching an `accepted_risks:` entry is **not** emitted in the main P0–P3 list. It appears only in the dedicated "Accepted risks" section: ID, decision, date, rationale, original severity — plus a ⚠ re-open line **only if** context changed since acceptance (preprod → paid prod; feature scope grew; `review_after` passed). Everywhere outside audit (verify, build, interview) these are silent (WAIVED).
 
@@ -77,6 +77,7 @@ Each row: verifiable question · how to verify · KB entry · default severity �
 | Retention durations declared AND enforced by a purge job each? | policy × cron/task inventory | RGPD-6 | P1 | RGPD-CONSERV |
 | Minors: age floor enforced at signup, matches the CGU claim, wording readable at 15? | signup code + CGU | RGPD-5 | P1 | RGPD-MINEURS |
 | AIPD done or screening documented when 2+ EDPB criteria met (minors, AI, video of people)? | ask + docs | RGPD-3 | P1 | RGPD-AIPD |
+| Minimisation: each collected or kept field (library defaults included: IP, user agent, raw payloads) needed for a stated purpose, with a retention? | E2 inventory rows × purposes in the policy | RGPD-1, RGPD-6 | P2 | RGPD-MINIM |
 | Consent proof: versioned, timestamped, append-only? | models/tables | RGPD-4 | P2 | RGPD-PREUVE |
 
 ### COOK — cookies & trackers
@@ -133,9 +134,10 @@ Scope: <scope> · KB: <area: reviewed_at…> · Blind spots: N
 ## Already validated   <frozen findings dropped: id, doc, version, one line>
 ## Deferred            <deferred: queue, one line per entry; no edit, no prompt>
 ## Accepted risks      <from accepted_risks; ⚠ only on context change / review_after>
+## Persisting findings  <open findings carried from the previous report: id, severity, since, status>
 ## Blind spots         <what was NOT verified and what that means>
 ## Open gaps           <from gaps:, each with what unblocks it>
-## Verdict             "Compliant on the verified scope" only with no P0/P1 finding; otherwise "Not compliant on the verified scope: <ids>". Separately, "No text change needed" when every finding is below the threshold (a statement about the texts, a successful result, no build)
+## Verdict             "Compliant on the verified scope" only with no P0/P1 finding and a complete inventory (an inventory with unprobed rows makes the verdict `PARTIAL`, `inventory.md` §1b); otherwise "Not compliant on the verified scope: <ids>". Separately, "No text change needed" when every finding is below the threshold (a statement about the texts, a successful result, no build)
 ```
 
 Trailer, fenced, machine-readable (build step B1 parses it, build step B6 updates it):
