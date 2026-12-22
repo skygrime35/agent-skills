@@ -27,6 +27,8 @@ Wording, style, extra detail, better phrasing, harmonisation and "more complete"
 - `i18n-json`: `range: {key: [legal, cgv]}`; `jq -S -c 'getpath(["legal","cgv"])' <file> | sha256sum` (sorted keys, compact: key order and whitespace do not matter).
 - `inline-code` or several documents in one file: `range: {start: "<unique marker line text>", end: "<unique marker line text>"}`; `awk -v s="<start>" -v e="<end>" 'index($0,s){f=1} f{print} index($0,e){f=0}' <file> | tr -d '\r' | sha256sum`. Markers are text anchors (a heading, a component name, a comment), not line numbers.
 
+**Projects older than `frozen:`.** When a past build's go is recorded (journal or audit trailer `treated`/Treatment section), propose the version that go shipped as a frozen candidate (the owner confirms; `validated_at` = that go's date, hash recomputed from that revision). Later versions are `unvalidated`, and T4 measures product change from the document's last version, not from the first.
+
 If the document cannot be isolated (no stable marker, text assembled at runtime), the entry carries `range: unisolable`, V10 reports a BLIND SPOT for it (never a FAIL), and the audit's frozen rule relies on the owner's recorded validation date alone. Written only after the owner's explicit go (hard gate, or an explicit "this text is validated"), never by audit.
 
 A later audit may reopen a frozen passage only with **evidence that code or law changed since `validated_at`**: a commit touching the relevant feature after that date, or a knowledge-base entry whose `reviewed_at` is later and whose rule changed. Otherwise the finding is dropped from the findings list and printed in the "Already validated" section (id, document, version, one line). Evidence is cited in the finding (`file:line` or dated source). Reopening is per passage, not per document: the rest of the document stays frozen.
@@ -51,7 +53,7 @@ Every audit report starts, right after the disclaimer, with one line per documen
 
 `Churn <doc>: <N> versions published and <M> re-acceptance prompts in the last 12 months; proposed changes would add <n> version(s) and <m> prompt(s); missed earlier: <k>.`
 
-Source: `git log` on the version constants and the doc files, and the project's consent records when readable (otherwise "prompts: unknown (consent records not readable)", a blind spot, never a guess). "Missed earlier" counts findings about something that already existed at the previous audit (feature, data use or text already there): such a finding is tagged `missed-earlier` in the report; the count is the measure of piecemeal auditing.
+A version is a distinct in-text version value that reached the production branch in the window; a republication under the same number counts as a `revision` (reported as `R revisions`, not as versions). Source: `git log` on the version constants and the doc files, and the project's consent records when readable (otherwise "prompts: unknown (consent records not readable)", a blind spot, never a guess). "Missed earlier" counts findings about something that already existed at the previous audit (feature, data use or text already there): such a finding is tagged `missed-earlier` in the report; the count is the measure of piecemeal auditing.
 
 ## 8. Exhaustive single pass
 
@@ -77,4 +79,4 @@ The hard gate (B4) states per document the chosen level and the user-facing cost
 
 ## 10. Empty result
 
-An audit whose findings are all below the threshold (all deferred, all already validated, or none) ends with the verdict **"no text change needed"**. It is a normal and successful result: it proposes no build, no version, no prompt, and routes to `verify`. Never pad a report to avoid it.
+An audit whose findings are all below the threshold (all deferred, all already validated, or none) ends with the statement **"no text change needed"** (about the texts; the compliance verdict is separate and follows the P0/P1 rule in `audit-grid.md`). It is a normal and successful result: it proposes no build, no version, no prompt, and routes to `verify`. Never pad a report to avoid it.

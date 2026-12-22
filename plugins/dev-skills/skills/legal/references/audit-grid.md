@@ -22,11 +22,17 @@ Findings are emitted in `${user_config.legal_report_language}` (auto = the user'
 
 **ID rules.** Format `DOMAIN-TOPIC-NN`. Before minting, search the project's harvested ID registry (prior audits, legal docs): a persisting issue **reuses its existing ID verbatim** (audits become diffable across time); when a persisting issue shrank or several merged into one, keep the **oldest** ID and list the absorbed ones in `supersedes: [ID, ...]` (block field and trailer); a new issue **continues the sequence**, never re-assigns a used ID to a different fact.
 
-**Severity ladder.** The grid severities are **defaults**: a context downgrade (or upgrade) is allowed when its reason is written in the finding (`Severity` line); the original grid value stays visible. A site whose mandatory identity fields are all placeholders while live counts as an **absent** page. P0 = active legal exposure (obligation missing while paid production runs — e.g. registre placeholders with Stripe live). P1 = obligation missing, latent exposure with a named sanction (no règlement de jeu; médiateur announced but unsigned at payment opening). P2 = formal non-compliance / mechanical incoherence (version desync, locale parity, placeholder unregistered, doc silent on an actual processing). P3 = preventive / quality / wording (wording-only items are deferred, not findings) (a dormant reCAPTCHA one flag from breaking the cookie regime ships as P3 + a proposed `checks:` entry + a quirk line).
+**Severity ladder.** An entry-specific severity in `knowledge-base.md` overrides the generic ladder below. The grid severities are **defaults**: a context downgrade (or upgrade) is allowed when its reason is written in the finding (`Severity` line); the original grid value stays visible. A site whose mandatory identity fields are all placeholders while live counts as an **absent** page. P0 = active legal exposure (obligation missing while paid production runs — e.g. registre placeholders with Stripe live). P1 = obligation missing, latent exposure with a named sanction (no règlement de jeu; médiateur announced but unsigned at payment opening). P2 = formal non-compliance / mechanical incoherence (version desync, locale parity, placeholder unregistered, doc silent on an actual processing). P3 = preventive / quality / wording (wording-only items are deferred, not findings) (a dormant reCAPTCHA one flag from breaking the cookie regime ships as P3 + a proposed `checks:` entry + a quirk line).
 
-**Threshold rule.** Every finding that proposes a text edit carries `Threshold: T1|T2|T3|T4` with its evidence (`references/churn.md` §1). No reason => no finding: the item goes to `deferred:` and is listed in the report's Deferred section. Severity is never raised to pass the threshold. Findings on `frozen:` passages need code/law evidence since `validated_at`, else they are dropped to "Already validated". A finding about something that already existed at the previous audit is tagged `missed-earlier`.
+**Threshold rule.** Every finding that proposes a text edit carries `Threshold: T1|T2|T3|T4` with its evidence (`references/churn.md` §1). No reason => no finding: the item goes to `deferred:` and is listed in the report's Deferred section. Severity is never raised to pass the threshold. Findings on `frozen:` passages need code/law evidence since `validated_at`, else they are dropped to "Already validated". A finding about something that already existed at the previous audit is tagged `missed-earlier`. A finding marked `applied` whose fact comes back keeps the same ID and is tagged `reopened`, citing the regressing commit; it is not `missed-earlier`.
 
 **Evidence rule.** No finding without evidence — a `file:line`, a probe output, or a dated official source. Wave-4 arbitration kills anything that lacks it.
+
+**Realignment (no finding).** When a gap's `placeholder` changed only typographically in the published text (case, punctuation, spaces), the audit rewrites the register entry to the published text and says so in one line. A detected check whose probe points to a renamed locus is rewritten the same way. Anything beyond typography is a finding.
+
+**Risk decisions found in project docs.** A decision to accept a risk written in the project's docs but absent from `accepted_risks:` is asked once for registration (confirm, then record); it is never re-litigated as a finding in the meantime.
+
+**Carried rows.** After a treated audit with a large delta, a grid row whose evidence paths have no commit since that audit is `carried` with its previous result and not re-analysed; the report prints the carried list (row, previous result, audit date).
 
 **Accepted risks.** A finding matching an `accepted_risks:` entry is **not** emitted in the main P0–P3 list. It appears only in the dedicated "Accepted risks" section: ID, decision, date, rationale, original severity — plus a ⚠ re-open line **only if** context changed since acceptance (preprod → paid prod; feature scope grew; `review_after` passed). Everywhere outside audit (verify, build, interview) these are silent (WAIVED).
 
@@ -74,7 +80,7 @@ Each row: verifiable question · how to verify · KB entry · default severity �
 ### COOK — cookies & trackers
 | Q | Verify by | KB | Sev | Stem |
 |---|---|---|---|---|
-| Enumerate cookies/storage actually set on first uncontested visit — every one exempt, or a compliant banner shown? | code probe / headless run × cookies page | COOK-1/2 | P1 | COOK-REGIME |
+| Enumerate cookies/storage actually set on first uncontested visit — every one exempt, or a compliant banner shown? (interface-preference storage that is never sent to the server may be described by category in one line; cookies, server-read storage and any other purpose are listed individually, each with its source or stated uncertainty) | code probe / headless run × cookies page | COOK-1/2 | P1 | COOK-REGIME |
 | Cookie info page lists each cookie, purpose, duration — and matches reality? | page read × enumeration | COOK-1 | P2 | COOK-INFO |
 | Dormant trackers one flag from breaking the regime — guarded by a test/check? | `features.dormant` × `checks:` | COOK-1 | P3 | COOK-LATENT |
 
@@ -127,7 +133,7 @@ Scope: <scope> · KB: <area: reviewed_at…> · Blind spots: N
 ## Accepted risks      <from accepted_risks; ⚠ only on context change / review_after>
 ## Blind spots         <what was NOT verified and what that means>
 ## Open gaps           <from gaps:, each with what unblocks it>
-## Verdict             "Compliant on the verified scope"; "No text change needed" when every finding is below the threshold (a successful result, no build); or the honest sentence the situation calls for
+## Verdict             "Compliant on the verified scope" only with no P0/P1 finding; otherwise "Not compliant on the verified scope: <ids>". Separately, "No text change needed" when every finding is below the threshold (a statement about the texts, a successful result, no build)
 ```
 
 Trailer, fenced, machine-readable (build step B1 parses it, build step B6 updates it):
